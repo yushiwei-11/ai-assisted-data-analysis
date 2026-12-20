@@ -8,6 +8,17 @@ A data-cleaning rule can change the answer to a question before a model ever run
 
 The guiding question is simple. **Can a reviewer tell which records were removed, why they were removed, and how that choice affected the result?**
 
+## Run the example
+
+Use Python 3.10 or newer from the repository root. The example runs offline with the standard library. No API key or package installation is needed.
+
+```bash
+python analysis.py
+python -m unittest -v
+```
+
+[analysis.py](analysis.py) generates 100 synthetic, resolved tickets with UTC timestamps. A ticket counts as on time if resolution took **24 hours or less**. The example excludes open tickets by design. [Six tests](test_analysis.py) cover the reported counts, the cutoff, missing labels, empty input, duplicates and invalid durations.
+
 ## Workflow
 
 | Stage | Agent task | Human decision |
@@ -28,9 +39,9 @@ The following numbers are illustrative and use synthetic data.
 | Keep requests with valid timestamps | 80 | 100 | 80% |
 | Also require a department label | 68 | 80 | 85% |
 
-Requiring a department label raises the reported rate by **5 percentage points**. The service team did exactly the same work under both calculations. Only the set of requests changed.
+Requiring a department label raises the reported rate by **5 percentage points**. Only 12 of the 20 unlabeled requests met the cutoff (60%). Removing this lower-rate group raises the headline figure without changing a single resolution time.
 
-For an overall response metric, I would keep all requests with valid timestamps. For a departmental breakdown, I would report the 20 unlabeled requests separately so that readers can reconcile the totals.
+For an overall resolution metric, I would keep all requests with valid timestamps. For a departmental breakdown, I would report the 20 unlabeled requests separately so that readers can reconcile the totals.
 
 ## Reusable checks
 
@@ -42,6 +53,6 @@ For an overall response metric, I would keep all requests with valid timestamps.
 
 ## Tools and scope
 
-OpenAI Codex can follow project instructions in `AGENTS.md` and reusable procedures in `SKILL.md`. Python can run the numerical checks. A human reviewer remains responsible for deciding whether a rule fits the question.
+OpenAI Codex can follow project instructions in [AGENTS.md](AGENTS.md) and reusable procedures in [SKILL.md](.agents/skills/profile-dataset/SKILL.md). Python can run the numerical checks. A human reviewer remains responsible for deciding whether a rule fits the question.
 
-This repository currently contains a workflow overview and a worked example. A future version could turn the checks into automated tests against synthetic datasets.
+The Python script runs the calculations independently of Codex. The agent instructions guide a separate review of the assumptions and results.
